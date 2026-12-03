@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ComPS — gaming club в Буйнакске</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="map-card.css">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#04060d; --bg2:#080c1a; --ink:#f2f5ff; --mute:#8b94b8;
+    --mint:#3d9bff; --lav:#2563ff; --pink:#ff2d4a; --sky:#5cc8ff; --red:#ff2d4a; --blue:#2563ff;
+    --glass:rgba(10,16,36,.62); --line:rgba(80,130,255,.16);
+    --grad:linear-gradient(90deg,#3d9bff,#2563ff 50%,#ff2d4a);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;overflow-x:hidden}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:
+      radial-gradient(50% 45% at 5% 15%,rgba(37,99,255,.16),transparent 70%),
+      radial-gradient(45% 45% at 95% 35%,rgba(255,45,74,.10),transparent 70%),
+      radial-gradient(60% 40% at 50% 105%,rgba(37,99,255,.12),transparent 70%),
+      linear-gradient(180deg,#050817,#04060d 40%);}
+  a{color:inherit;text-decoration:none}
+  .wrap{position:relative;z-index:1;max-width:1320px;margin:0 auto;padding:0 40px}
+  .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+  /* nav */
+  nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:rgba(4,6,13,.65);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:72px}
+  .logo{font:700 20px Unbounded,sans-serif;letter-spacing:.14em;white-space:nowrap}
+  .logo b{color:var(--red);text-shadow:0 0 18px rgba(255,45,74,.6)}
+  .links{display:flex;gap:30px;font-size:14px;color:var(--mute)}
+  .links a:hover{color:var(--ink)}
+  .btn{display:inline-flex;align-items:center;gap:8px;border:0;cursor:pointer;font:600 14px Inter;color:#fff;
+    padding:12px 20px;border-radius:14px;background:var(--grad);box-shadow:0 10px 30px -12px rgba(37,99,255,.7);transition:.25s}
+  .btn:hover{transform:translateY(-1px);box-shadow:0 14px 36px -10px rgba(37,99,255,.85)}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+  .btn.ghost:hover{border-color:var(--lav)}
+
+  /* hero */
+  .hero{padding:56px 0 40px}
+  .eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:13px;color:var(--mute);
+    padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--glass)}
+  .eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px var(--mint);animation:pulse 1.8s infinite}
+  h1{font:700 clamp(34px,5vw,68px)/1.02 Unbounded,sans-serif;letter-spacing:-.02em;margin:20px 0 16px;max-width:900px}
+  .lead{color:var(--mute);font-size:17px;max-width:620px}
+  .cta{display:flex;gap:12px;margin:28px 0 0;flex-wrap:wrap}
+  .stats{display:flex;gap:44px;margin-top:40px;flex-wrap:wrap}
+  .stats b{display:block;font:700 30px Unbounded}
+  .stats span{color:var(--mute);font-size:13px}
+
+  /* stage */
+  .stage-wrap{margin-top:46px}
+  .stage-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:16px;gap:20px}
+  .stage-head h2{font:700 26px Unbounded}
+  .stage-head p{color:var(--mute);font-size:14px}
+  .stage{position:relative;aspect-ratio:16/9;border-radius:28px;overflow:hidden;background:#05060c;
+    border:1px solid var(--line);box-shadow:0 0 0 1px rgba(37,99,255,.25),0 50px 140px -50px rgba(37,99,255,.6),0 30px 120px -60px rgba(255,45,74,.45)}
+  .layer{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:opacity,transform,filter;
+    transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform 1s cubic-bezier(.2,.7,.2,1),filter .8s}
+  .assembled{opacity:1}
+  .exploded{opacity:0;transform:scale(.95);filter:blur(8px)}
+  .stage.open .assembled{opacity:0;transform:scale(1.05);filter:blur(8px)}
+  .stage.open .exploded{opacity:1;transform:scale(1);filter:blur(0)}
+  .stage.focus .exploded{filter:brightness(.4) saturate(.7)}
+  .lens{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .35s;
+    -webkit-mask:radial-gradient(circle at var(--sx) var(--sy),#000 calc(var(--sr) - 34px),transparent var(--sr));
+            mask:radial-gradient(circle at var(--sx) var(--sy),#000 calc(var(--sr) - 34px),transparent var(--sr))}
+  .lens img{width:100%;height:100%;object-fit:cover}
+  .stage.focus .lens{opacity:1}
+
+  .hs{position:absolute;transform:translate(-50%,-50%);opacity:0;pointer-events:none;transition:opacity .5s .2s;z-index:3}
+  .stage.open .hs{opacity:1;pointer-events:auto}
+  .hs .dot{width:16px;height:16px;border-radius:50%;background:rgba(4,6,13,.75);border:2px solid var(--c);
+    box-shadow:0 0 14px var(--c);position:relative;cursor:pointer}
+  .hs .dot::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:1px solid var(--c);animation:ring 2.2s infinite}
+  .hs .tag{position:absolute;left:24px;top:50%;transform:translate(-6px,-50%);opacity:0;white-space:nowrap;pointer-events:none;
+    font:600 11px Inter;letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;border-radius:8px;
+    background:var(--glass);backdrop-filter:blur(10px);border:1px solid var(--line);transition:.25s}
+  .hs.left .tag{left:auto;right:24px;transform:translate(6px,-50%)}
+  .hs.on .tag{opacity:1;transform:translate(0,-50%)}
+  .hs.on .dot{background:var(--c)}
+
+  .spec{position:absolute;right:20px;top:20px;width:270px;z-index:4;padding:18px;border-radius:18px;
+    background:rgba(6,10,24,.78);backdrop-filter:blur(16px);border:1px solid var(--line);
+    opacity:0;transform:translateY(-8px);transition:.3s;pointer-events:none}
+  .stage.focus .spec{opacity:1;transform:none}
+  .spec .n{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--c)}
+  .spec .m{font:700 18px/1.2 Unbounded;margin:6px 0 12px}
+  .spec .g{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .spec .g div{padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.035);border:1px solid var(--line)}
+  .spec small{display:block;color:var(--mute);font-size:10px;text-transform:uppercase;letter-spacing:.08em}
+  .spec b{font-size:13px;font-weight:600}
+
+  .hint{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);z-index:4;font-size:13px;color:var(--ink);
+    padding:9px 16px;border-radius:999px;background:var(--glass);backdrop-filter:blur(10px);border:1px solid var(--line);
+    display:flex;gap:8px;align-items:center;transition:.4s}
+  .hint i{width:7px;height:7px;border-radius:50%;background:var(--lav);box-shadow:0 0 10px var(--lav);animation:pulse 1.6s infinite}
+  .stage.open .hint{opacity:0;transform:translate(-50%,10px)}
+
+  /* sections */
+  section{padding:90px 0 0}
+  .sh{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:28px}
+  .sh h2{font:700 clamp(26px,3vw,40px)/1.1 Unbounded}
+  .sh p{color:var(--mute);max-width:420px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .card{position:relative;padding:28px;border-radius:24px;background:var(--glass);border:1px solid var(--line);overflow:hidden;transition:.3s}
+  .card:hover{border-color:rgba(37,99,255,.35);transform:translateY(-3px)}
+  .card::before{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-80px;top:-80px;
+    background:var(--c);filter:blur(80px);opacity:.18}
+  .card .ic{font-size:13px;color:var(--c);letter-spacing:.14em;text-transform:uppercase;font-weight:600}
+  .card h3{font:700 24px Unbounded;margin:10px 0 8px}
+  .card p{color:var(--mute);font-size:14px}
+  .card ul{list-style:none;margin-top:18px;display:grid;gap:8px;font-size:14px}
+  .card li{display:flex;gap:10px}
+  .card li::before{content:"";width:6px;height:6px;margin-top:8px;border-radius:50%;background:var(--c);flex:none}
+
+  .prices{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .price{padding:24px;border-radius:20px;background:var(--glass);border:1px solid var(--line)}
+  .price.hot{border-color:rgba(37,99,255,.45);box-shadow:0 20px 60px -30px rgba(37,99,255,.6)}
+  .price small{color:var(--mute);font-size:13px}
+  .price b{display:block;font:700 30px Unbounded;margin:8px 0 4px}
+  .price span{color:var(--mute);font-size:13px}
+  .badge{display:inline-block;font-size:11px;font-weight:600;padding:4px 9px;border-radius:999px;margin-bottom:10px;
+    background:rgba(37,99,255,.15);color:var(--lav)}
+
+  .games{display:flex;flex-wrap:wrap;gap:10px}
+  .games span{padding:12px 18px;border-radius:14px;background:var(--glass);border:1px solid var(--line);font-weight:500;transition:.25s}
+  .games span:hover{border-color:var(--mint);color:var(--mint)}
+
+  .book{margin:90px 0 0;padding:48px;border-radius:30px;display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:center;
+    background:linear-gradient(135deg,rgba(37,99,255,.08),rgba(37,99,255,.1) 50%,rgba(255,45,74,.08));border:1px solid var(--line)}
+  .book h2{font:700 clamp(26px,3vw,38px)/1.1 Unbounded;margin-bottom:12px}
+  .book p{color:var(--mute)}
+  form{display:grid;gap:10px}
+  input,select{width:100%;font:500 14px Inter;color:var(--ink);padding:14px 16px;border-radius:14px;
+    background:rgba(4,6,13,.6);border:1px solid var(--line);outline:none}
+  input:focus,select:focus{border-color:var(--lav)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+  footer{padding:60px 0 40px;margin-top:80px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+  footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
+  footer b{color:var(--ink);display:block;margin-bottom:6px}
+  footer .logo b{display:inline;margin:0;color:var(--red)}
+
+  @keyframes pulse{50%{opacity:.35}}
+  @keyframes ring{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.7);opacity:0}}
+  @media (max-width:980px){.links{display:none}.grid3,.prices{grid-template-columns:1fr 1fr}.book{grid-template-columns:1fr;padding:28px}.spec{width:220px}}
+  @media (max-width:620px){.wrap{padding:0 18px}.grid3,.prices{grid-template-columns:1fr}.spec{display:none}.stage-head{flex-direction:column;align-items:start}}
+  .setup{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .gear{padding:22px;border-radius:20px;background:var(--glass);border:1px solid var(--line);position:relative;overflow:hidden;transition:.3s}
+  .gear:hover{border-color:var(--c);transform:translateY(-3px)}
+  .gear::after{content:"";position:absolute;left:22px;right:22px;bottom:0;height:2px;background:var(--c);opacity:.6;filter:blur(1px)}
+  .gear small{color:var(--c);font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:600}
+  .gear b{display:block;font:700 18px/1.2 Unbounded;margin:10px 0 6px}
+  .gear span{color:var(--mute);font-size:13px}
+  .rooms{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .rooms span{font-size:13px;font-weight:600;padding:7px 12px;border-radius:999px;color:var(--r);
+    background:color-mix(in srgb,var(--r) 12%,transparent);border:1px solid color-mix(in srgb,var(--r) 35%,transparent)}
+  .tabs{display:flex;gap:6px;padding:5px;border-radius:14px;background:var(--glass);border:1px solid var(--line)}
+  .tab{border:0;cursor:pointer;font:600 14px Inter;color:var(--mute);background:none;padding:10px 18px;border-radius:10px;transition:.2s}
+  .tab.on{color:#fff;background:var(--grad)}
+  .ptable{display:none;border-radius:24px;overflow:hidden;border:1px solid var(--line);background:var(--glass)}
+  .ptable.on{display:block;animation:fade .4s}
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:18px 24px;text-align:left;border-bottom:1px solid var(--line)}
+  th{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:600;background:rgba(255,255,255,.02)}
+  th small,td small{display:block;font-size:12px;color:var(--mute);letter-spacing:0;text-transform:none;font-weight:400;margin-top:2px}
+  td{font-weight:500}
+  td+td{font:600 18px Unbounded}
+  tr:last-child td{border-bottom:0}
+  tbody tr{transition:background .2s}
+  tbody tr:hover{background:rgba(37,99,255,.06)}
+  tr.hot td+td{color:var(--lav)}
+  .rules{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .rules div{padding:24px;border-radius:20px;background:var(--glass);border:1px solid var(--line);font-weight:600;font-size:16px}
+  .rules b{display:block;font:700 28px Unbounded;color:var(--c);opacity:.8;margin-bottom:14px}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}}
+  @media (max-width:980px){.setup,.rules{grid-template-columns:1fr 1fr}th,td{padding:14px}}
+  @media (max-width:620px){.setup,.rules{grid-template-columns:1fr}td+td{font-size:15px}}
+  /* мини-карта в цветах ComPS */
+  #map{padding-top:80px}
+  .map-card{--mc-bg:#060a18;--mc-ink:var(--ink);--mc-muted:var(--mute);--mc-accent:#ff2d4a;--mc-line:rgba(80,130,255,.2);
+    --mc-radius:28px;--mc-font:Inter,system-ui,sans-serif;font-weight:400;
+    box-shadow:0 40px 120px -60px rgba(37,99,255,.55)}
+  .map-card:hover{border-color:rgba(37,99,255,.55)}
+  .map-info h3{font-family:Unbounded,sans-serif;font-weight:700;letter-spacing:0}
+  .map-tel{margin-top:6px}.map-tel a{color:var(--ink);font-weight:600}
+  .map-btn{border-color:rgba(80,130,255,.25)}
+  .map-btn:hover{border-color:var(--blue);background:rgba(37,99,255,.08)}
+  .map-btn:hover em{color:var(--blue)}
+  .map-img{filter:invert(.92) hue-rotate(185deg) grayscale(.35) brightness(.8) contrast(1.05) saturate(1.4)}
+  .map-frame:hover .map-img{filter:invert(.92) hue-rotate(185deg) grayscale(.15) brightness(.9) contrast(1.05) saturate(1.5)}
+  .map-frame::after{background:linear-gradient(90deg,var(--mc-bg) 0%,transparent 22%),radial-gradient(ellipse at center,transparent 55%,#060a18cc 100%)}
+  .map-pin{box-shadow:0 0 0 6px rgba(255,45,74,.25),0 0 24px rgba(255,45,74,.8)}
+  .map-frame:hover .map-hint{background:var(--red);color:#fff;border-color:var(--red)}
+  @media(max-width:860px){.map-frame::after{background:radial-gradient(ellipse at center,transparent 55%,#060a18cc 100%)}}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <a href="#" class="logo">Com<b>PS</b></a>
+  <div class="links"><a href="#pc">Железо</a><a href="#setup">Сетап</a><a href="#zones">Залы</a><a href="#prices">Цены</a><a href="#rules">Правила</a><a href="#map">Контакты</a></div>
+  <a href="#book" class="btn">Забронировать</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <span class="eyebrow"><i></i>Gaming club · Буйнакск</span>
+  <h1>ПК и PlayStation 5, где <span class="grad">играется на максимум</span></h1>
+  <p class="lead">Мощные ПК на RTX 5060 Ti с мониторами 2K 240 Гц, три VIP-комнаты и пять комнат с PlayStation 5. Приходи один или с пати — место уже ждёт.</p>
+  <div class="cta"><a href="#book" class="btn">Забронировать место</a><a href="#pc" class="btn ghost">Что внутри ПК →</a></div>
+  <div class="stats">
+    <div><b class="grad">RTX 5060 Ti</b><span>в общем зале</span></div>
+    <div><b class="grad">2K · 240 Гц</b><span>мониторы MSI</span></div>
+    <div><b class="grad">3 VIP</b><span>Blue · Grey · Yellow</span></div>
+    <div><b class="grad">5 × PS5</b><span>отдельные комнаты</span></div>
+  </div>
+
+  <div class="stage-wrap" id="pc">
+    <div class="stage-head">
+      <h2>Железо общего зала</h2>
+      <p>Наведите на компьютер — он раскроется. Уберите курсор — соберётся обратно.</p>
+    </div>
+    <div class="stage" id="stage">
+      <img class="layer assembled" src="img/assembled.jpg" alt="Игровой ПК клуба ComPS">
+      <img class="layer exploded"  src="img/exploded.jpg"  alt="Комплектующие ПК в разборе">
+      <div class="lens"><img src="img/exploded.jpg" alt=""></div>
+      <div id="hotspots"></div>
+      <div class="spec" id="spec"></div>
+      <div class="hint"><i></i>Наведите, чтобы заглянуть внутрь</div>
+    </div>
+  </div>
+</div></header>
+
+<section id="setup"><div class="wrap">
+  <div class="sh"><h2>Сетап на каждом месте</h2><p>Общий зал: всё, что под руками, — проверенная периферия для соревновательных игр.</p></div>
+  <div class="setup">
+    <div class="gear" style="--c:var(--sky)"><small>Монитор</small><b>MSI MAG 275QF</b><span>27″ · 2K · 240 Гц</span></div>
+    <div class="gear" style="--c:var(--mint)"><small>Мышь</small><b>Logitech G102</b><span>Lightsync</span></div>
+    <div class="gear" style="--c:var(--lav)"><small>Клавиатура</small><b>Dark Project KD65A</b><span>Компактная 65%</span></div>
+    <div class="gear" style="--c:var(--pink)"><small>Наушники</small><b>HyperX Cloud II</b><span>Объёмный звук</span></div>
+  </div>
+</div></section>
+
+<section id="zones"><div class="wrap">
+  <div class="sh"><h2>Залы клуба</h2><p>Выбирай формат под настроение: соло-катка за ПК, своя VIP-комната или вечер на PlayStation 5 с друзьями.</p></div>
+  <div class="grid3">
+    <div class="card" style="--c:var(--mint)"><div class="ic">ПК · Hall</div><h3>Общий зал</h3>
+      <p>Мощные ПК для игр и работы.</p>
+      <ul><li>Ryzen 5 7500F + RTX 5060 Ti</li><li>MSI 27″ 2K 240 Гц</li><li>Logitech · Dark Project · HyperX</li></ul></div>
+    <div class="card" style="--c:var(--lav)"><div class="ic">ПК · VIP</div><h3>VIP-комнаты</h3>
+      <p>Отдельные комнаты для своей компании.</p>
+      <div class="rooms"><span style="--r:#7fb6ff">Blue</span><span style="--r:#b8bcc9">Grey</span><span style="--r:#ffe07a">Yellow</span></div></div>
+    <div class="card" style="--c:var(--pink)"><div class="ic">PlayStation 5</div><h3>Комнаты PS5</h3>
+      <p>Новое поколение игр — на большом экране.</p>
+      <div class="rooms"><span style="--r:#ff8fa3">Red</span><span style="--r:#7fe8dc">Turquoise</span><span style="--r:#c3a6ff">Violet</span><span style="--r:#ffbe8a">Orange</span><span style="--r:#9be8a6">Green</span></div></div>
+  </div>
+</div></section>
+
+<section id="prices"><div class="wrap">
+  <div class="sh"><h2>Цены</h2>
+    <div class="tabs"><button class="tab on" data-t="pc">ПК</button><button class="tab" data-t="ps">PlayStation 5</button></div></div>
+
+  <div class="ptable on" id="t-pc">
+    <table>
+      <thead><tr><th>Время / пакет</th><th>Общий зал</th><th>VIP-комнаты<small>Blue · Grey · Yellow</small></th></tr></thead>
+      <tbody>
+        <tr><td>1 час</td><td>120 ₽</td><td>170 ₽</td></tr>
+        <tr><td>3 часа</td><td>250 ₽</td><td>400 ₽</td></tr>
+        <tr><td>5 часов</td><td>400 ₽</td><td>650 ₽</td></tr>
+        <tr><td>Пакет «Утро»<small>06:00 – 12:00</small></td><td>250 ₽</td><td>400 ₽</td></tr>
+        <tr><td>Пакет «День»<small>12:00 – 17:00</small></td><td>300 ₽</td><td>500 ₽</td></tr>
+        <tr class="hot"><td>Пакет «Ночь»<small>23:00 – 08:00</small></td><td>550 ₽</td><td>850 ₽</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="ptable" id="t-ps">
+    <table>
+      <thead><tr><th>Время / пакет</th><th>Red + Turquoise</th><th>Violet + Orange</th><th>Green</th></tr></thead>
+      <tbody>
+        <tr><td>1 час</td><td>250 ₽</td><td>350 ₽</td><td>450 ₽</td></tr>
+        <tr><td>Пакет «Утро»<small>06:00 – 12:00</small></td><td>500 ₽</td><td>600 ₽</td><td>700 ₽</td></tr>
+        <tr><td>Пакет «День»<small>12:00 – 17:00</small></td><td>700 ₽</td><td>800 ₽</td><td>900 ₽</td></tr>
+        <tr class="hot"><td>Пакет «Ночь»<small>23:00 – 08:00</small></td><td>1000 ₽</td><td>1200 ₽</td><td>1500 ₽</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div></section>
+
+<section id="rules"><div class="wrap">
+  <div class="sh"><h2>Правила клуба</h2><p>Простые вещи, благодаря которым здесь приятно играть всем.</p></div>
+  <div class="rules">
+    <div style="--c:var(--mint)"><b>01</b>Уважай других игроков</div>
+    <div style="--c:var(--sky)"><b>02</b>Цени время других</div>
+    <div style="--c:var(--lav)"><b>03</b>Чистота — лицо клуба</div>
+    <div style="--c:var(--pink)"><b>04</b>Добро пожаловать в нашу команду!</div>
+  </div>
+</div></section>
+
+<div class="wrap">
+  <div class="book" id="book">
+    <div><h2>Забронируй <span class="grad">своё место</span></h2>
+      <p>Оставь заявку — администратор перезвонит и подтвердит бронь в течение 5 минут.</p></div>
+    <form onsubmit="event.preventDefault();this.querySelector('button').textContent='Заявка отправлена ✓'">
+      <input placeholder="Имя" required>
+      <input placeholder="Телефон" type="tel" required>
+      <div class="row">
+        <select><option>ПК · Общий зал</option><option>ПК · VIP Blue</option><option>ПК · VIP Grey</option><option>ПК · VIP Yellow</option><option>PS5 · Red</option><option>PS5 · Turquoise</option><option>PS5 · Violet</option><option>PS5 · Orange</option><option>PS5 · Green</option></select>
+        <input type="datetime-local">
+      </div>
+      <button class="btn" style="justify-content:center">Забронировать</button>
+    </form>
+  </div>
+</div>
+
+<section id="map"><div class="wrap">
+  <div class="map-card">
+    <div class="map-info">
+      <div>
+        <p class="map-kicker">Как нас найти</p>
+        <h3>ул. Чкалова, 5</h3>
+        <p>г. Буйнакск, Республика Дагестан</p>
+        <p class="map-tel"><a href="tel:+79890691010">8-989-069-10-10</a></p>
+      </div>
+      <div class="map-btns">
+        <a class="map-btn ya" href="https://yandex.ru/maps/11006/buynaksk/house/ulitsa_chkalova_5/YE4YdwVlSE0HQFpofXRzc3xnYg==/?ll=47.125180%2C42.822046&amp;z=17" target="_blank" rel="noopener"><i>Я</i><span>Яндекс Карты</span><em>→</em></a>
+        <a class="map-btn gis" href="https://2gis.ru/bujnaksk/search/%D0%A7%D0%BA%D0%B0%D0%BB%D0%BE%D0%B2%D0%B0%205" target="_blank" rel="noopener"><i>2ГИС</i><span>2ГИС</span><em>→</em></a>
+      </div>
+    </div>
+    <a class="map-frame" href="https://yandex.ru/maps/11006/buynaksk/house/ulitsa_chkalova_5/YE4YdwVlSE0HQFpofXRzc3xnYg==/?ll=47.125180%2C42.822046&amp;z=17" target="_blank" rel="noopener" aria-label="Открыть ComPS на Яндекс Картах">
+      <img class="map-img" src="img/map.png" alt="Карта: ComPS, ул. Чкалова, 5, Буйнакск" loading="lazy">
+      <span class="map-pin" aria-hidden="true"></span>
+      <span class="map-hint"><b>Открыть карту</b> ↗</span>
+    </a>
+  </div>
+</div></section>
+
+<footer id="contacts"><div class="wrap">
+  <div><span class="logo">Com<b>PS</b></span><p style="margin-top:10px">Gaming club · ПК и PlayStation 5</p></div>
+  <div><b>Адрес</b>г. Буйнакск, ул. Чкалова, 5</div>
+  <div><b>Телефон</b><a href="tel:+79890691010">8-989-069-10-10</a></div>
+  <div><b>Instagram</b><a href="https://www.instagram.com/comps_buynaksk" target="_blank">@comps_buynaksk</a></div>
+</div></footer>
+
+<script>
+/* x / y — позиция детали на exploded.jpg в %; r — радиус подсветки в % ширины */
+const PARTS = [
+  {name:'Видеокарта', model:'GeForce RTX 5060 Ti', c:'#3d9bff', x:75, y:69, r:15,
+   specs:[['Поколение','RTX 50'],['DLSS','4'],['Трассировка','Да'],['Под монитор','2K 240 Гц']]},
+  {name:'Процессор', model:'AMD Ryzen 5 7500F', c:'#ff2d4a', x:51.5, y:29.5, r:4.5,
+   specs:[['Ядра / потоки','6 / 12'],['Boost','до 5.0 GHz'],['Кэш L3','32 MB'],['Платформа','AM5']]},
+  {name:'Охлаждение', model:'Башенный кулер', c:'#5cc8ff', x:53, y:14, r:10,
+   specs:[['Тип','Воздушное'],['Подсветка','ARGB'],['Задача','Стабильные FPS'],['Шум','Тихо']]},
+  {name:'Оперативная память', model:'DDR5', c:'#ff5a6e', x:65.5, y:42, r:6,
+   specs:[['Тип','DDR5'],['Режим','Двухканальный'],['Подсветка','RGB'],['Платформа','AM5']]},
+  {name:'Материнская плата', model:'Платформа AM5', c:'#2563ff', x:50, y:55, r:10,
+   specs:[['Сокет','AM5'],['Память','DDR5'],['Накопители','NVMe M.2'],['Шина','PCIe']]},
+  {name:'Накопитель', model:'NVMe SSD', c:'#7ab8ff', x:37.5, y:50, r:5.5,
+   specs:[['Тип','M.2 NVMe'],['Загрузка игр','Быстро'],['Шум','Бесшумный'],['Игры','Установлены']]},
+  {name:'Блок питания', model:'С запасом мощности', c:'#ff2d4a', x:47.5, y:78, r:10,
+   specs:[['Задача','Стабильность'],['Запас','Под нагрузку'],['Кабели','Аккуратно'],['Шум','Тихо']]},
+  {name:'Корпус', model:'Стекло + ARGB', c:'#9fc0ff', x:17, y:42, r:17,
+   specs:[['Панель','Стекло'],['Вентиляторы','ARGB'],['Продув','Фронт → тыл'],['Вид','Как на фото']]},
+];
+
+const stage = document.getElementById('stage');
+const spec  = document.getElementById('spec');
+const hsWrap = document.getElementById('hotspots');
+
+PARTS.forEach(p=>{
+  const h = document.createElement('div');
+  h.className = 'hs' + (p.x > 62 ? ' left' : '');
+  h.style.cssText = `left:${p.x}%;top:${p.y}%;--c:${p.c}`;
+  h.innerHTML = `<div class="dot"></div><div class="tag">${p.name}</div>`;
+  h.addEventListener('mouseenter', ()=>focus(p));
+  h.addEventListener('mouseleave', ()=>focus(null));
+  hsWrap.appendChild(h); p.hs = h;
+});
+
+function focus(p){
+  PARTS.forEach(q=>q.hs.classList.toggle('on', q===p));
+  stage.classList.toggle('focus', !!p);
+  if(!p) return;
+  stage.style.setProperty('--sx', p.x+'%');
+  stage.style.setProperty('--sy', p.y+'%');
+  stage.style.setProperty('--sr', (p.r/100*stage.clientWidth)+'px');
+  spec.style.setProperty('--c', p.c);
+  spec.innerHTML = `<div class="n">${p.name}</div><div class="m">${p.model}</div>
+    <div class="g">${p.specs.map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')}</div>`;
+}
+
+/* раскрывается при наведении, собирается при уходе курсора */
+stage.addEventListener('mouseenter', ()=>stage.classList.add('open'));
+stage.addEventListener('mouseleave', ()=>{ focus(null); stage.classList.remove('open'); });
+/* на телефоне — тап */
+stage.addEventListener('touchstart', e=>{ if(!e.target.closest('.hs')) stage.classList.toggle('open'); }, {passive:true});
+
+/* мягкий параллакс */
+stage.addEventListener('mousemove', e=>{
+  const r = stage.getBoundingClientRect();
+  const dx = (e.clientX-r.left)/r.width-.5, dy = (e.clientY-r.top)/r.height-.5;
+  stage.querySelectorAll('.layer, .lens img').forEach(l=>l.style.translate = `${dx*-10}px ${dy*-8}px`);
+});
+/* вкладки цен */
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.ptable').forEach(t=>t.classList.toggle('on',t.id==='t-'+b.dataset.t));
+}));
+</script>
+</body>
+</html>

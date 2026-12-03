@@ -1,0 +1,76 @@
+/* =========================================================
+   Мини-карта «Как нас найти» — карточка с кнопками
+   Яндекс Карт и 2ГИС + кликабельная тёмная карта с пином.
+   Самодостаточный файл: цвета берутся из переменных ниже,
+   их можно переопределить под любой сайт.
+   ========================================================= */
+.map-card{
+  --mc-bg:#0d0c0b;          /* фон карточки */
+  --mc-ink:#ece5da;         /* основной текст */
+  --mc-muted:#9d958a;       /* второстепенный текст */
+  --mc-accent:#d6a25e;      /* акцент: пин, обводка при наведении */
+  --mc-line:#ffffff1c;      /* рамки */
+  --mc-radius:22px;
+  --mc-font:"Montserrat",system-ui,sans-serif;
+
+  position:relative;display:grid;grid-template-columns:.8fr 1.2fr;min-height:380px;
+  border:1px solid var(--mc-line);border-radius:var(--mc-radius);overflow:hidden;
+  background:var(--mc-bg);color:var(--mc-ink);font-family:var(--mc-font);font-weight:300;
+  transition:border-color .3s
+}
+.map-card *{box-sizing:border-box;margin:0;padding:0}
+.map-card a{color:inherit;text-decoration:none}
+.map-card:hover{border-color:color-mix(in srgb,var(--mc-accent) 55%,transparent)}
+
+/* левая колонка: адрес + кнопки */
+.map-info{position:relative;z-index:2;padding:44px 40px;display:flex;flex-direction:column;justify-content:space-between;gap:30px}
+.map-kicker{font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:var(--mc-accent);font-weight:500}
+.map-info h3{font-size:clamp(22px,2vw,30px);font-weight:300;letter-spacing:.06em;margin:14px 0 10px;line-height:1.25}
+.map-info p{color:var(--mc-muted);font-size:15px;line-height:1.6}
+
+/* кнопки-«таблетки» сервисов */
+.map-btns{display:flex;flex-direction:column;gap:10px}
+.map-btn{display:flex;align-items:center;gap:14px;padding:10px 18px 10px 10px;border:1px solid #ffffff22;border-radius:60px;transition:.3s}
+.map-btn i{flex:none;min-width:40px;height:40px;padding:0 8px;border-radius:40px;display:grid;place-items:center;
+  font-style:normal;font-weight:600;font-size:13px;letter-spacing:.02em}
+.map-btn.ya i{background:#fc3f1d;color:#fff;font-size:17px}    /* Яндекс — красный «Я» */
+.map-btn.gis i{background:#2fae4e;color:#fff}                  /* 2ГИС — зелёный */
+.map-btn.google i{background:#4285f4;color:#fff}               /* при желании: Google */
+.map-btn span{flex:1;font-size:11px;letter-spacing:.24em;text-transform:uppercase;font-weight:500}
+.map-btn em{font-style:normal;color:var(--mc-muted);transition:.3s}
+.map-btn:hover{border-color:var(--mc-accent);background:#ffffff08}
+.map-btn:hover em{color:var(--mc-accent);transform:translateX(4px)}
+
+/* правая колонка: статичная карта, перекрашенная в тёмную, вся кликабельна */
+.map-frame{position:relative;display:block;min-height:300px;overflow:hidden;background:#151412;cursor:pointer}
+.map-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;transform:scale(1.02);
+  filter:invert(.92) hue-rotate(180deg) grayscale(.55) brightness(.85) contrast(.95);
+  transition:filter .4s,transform .8s cubic-bezier(.2,.8,.2,1)}
+.map-frame:hover .map-img{filter:invert(.92) hue-rotate(180deg) grayscale(.3) brightness(.95) contrast(.95);transform:scale(1.07)}
+/* плавный переход карты в фон карточки + виньетка */
+.map-frame::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,var(--mc-bg) 0%,transparent 22%),radial-gradient(ellipse at center,transparent 55%,#0d0c0bcc 100%)}
+
+/* пульсирующий пин в центре (точка заведения = центр картинки) */
+.map-pin{position:absolute;z-index:2;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;
+  background:var(--mc-accent);box-shadow:0 0 0 6px color-mix(in srgb,var(--mc-accent) 25%,transparent);animation:mc-pin 2s infinite}
+@keyframes mc-pin{
+  0%{box-shadow:0 0 0 6px color-mix(in srgb,var(--mc-accent) 25%,transparent),0 0 0 0 color-mix(in srgb,var(--mc-accent) 40%,transparent)}
+  70%,100%{box-shadow:0 0 0 6px color-mix(in srgb,var(--mc-accent) 25%,transparent),0 0 0 26px transparent}
+}
+
+/* подсказка «Открыть карту ↗» */
+.map-hint{position:absolute;z-index:3;right:16px;bottom:16px;display:flex;gap:8px;align-items:center;padding:10px 16px;border-radius:40px;
+  background:#060606d9;border:1px solid #ffffff26;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mc-ink);transition:.3s}
+.map-hint b{font-weight:500}
+.map-frame:hover .map-hint{background:var(--mc-accent);color:#111;border-color:var(--mc-accent)}
+
+/* телефон: карта под адресом */
+@media(max-width:860px){
+  .map-card{grid-template-columns:1fr}
+  .map-info{padding:32px 26px}
+  .map-info h3{font-size:22px}
+  .map-frame{min-height:260px}
+  .map-frame::after{background:radial-gradient(ellipse at center,transparent 55%,#0d0c0bcc 100%)}
+}
+@media(prefers-reduced-motion:reduce){.map-pin{animation:none}.map-img{transition:none}}
